@@ -47,7 +47,7 @@ It uses **Firebase AI Logic hybrid inference** (`InferenceMode.PREFER_ON_DEVICE`
   Gemini Nano model, the brief is generated on the device. Nothing is sent
   to the cloud on this path, it works offline, and it costs nothing.
 - **Cloud fallback** — when no on-device model is available, the same call
-  falls back to `gemini-2.5-flash-lite` in the cloud through the Gemini
+  falls back to `gemini-3.5-flash-lite` in the cloud through the Gemini
   Developer API (free tier).
 - **Proof, not a claim** — every brief shows a badge with the SDK's own
   `response.inferenceSource` value (`On-device · Gemini Nano` or
@@ -61,7 +61,7 @@ It uses **Firebase AI Logic hybrid inference** (`InferenceMode.PREFER_ON_DEVICE`
 Implementation: `js/hybrid-router.js` (pure prompt/routing helpers, unit
 tested in Node), `js/hybrid-ai.js` (lazy Firebase SDK loading, model
 creation, `initializeDeviceModel()` on the button click, `generateContent()`),
-`js/firebase-config.js` (project config — empty placeholders, see below).
+`js/firebase-config.js` (project config — filled in from the Firebase console, see below).
 The Firebase JS SDK v13.4.0 is loaded from the Google CDN via an import map
 in `index.html`; the site still has no build step. All AI inference in this
 app goes through Firebase AI Logic — the raw Chrome Prompt API is never
