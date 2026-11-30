@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Debug token reader (temporary)</title></head>
+<body>
+<h1>App Check debug token reader</h1>
+<pre id="out">Loading...</pre>
+<script>
+(async function(){
+ const out=document.getElementById('out');
+ const lines=[];
+ function log(s){lines.push(s); out.textContent=lines.join('\n');}
+ try{
+  log('localStorage: '+JSON.stringify(Object.entries(localStorage)));
+  const dbs = indexedDB.databases ? await indexedDB.databases() : [];
+  log('databases: '+JSON.stringify(dbs));
+  const names = dbs.map(function(d){return d.name;});
+  if(names.indexOf('firebase-app-check-database')<0) names.push('firebase-app-check-database');
+  for(const name of names){
+   await new Promise(function(resolve){
+    const req=indexedDB.open(name);
+    req.onerror=function(){log(name+': open error '+req.error); resolve();};
+    req.onsuccess=function(){
+     const db=req.result; log(name+': stores='+JSON.stringify(Array.from(db.objectStoreNames)));
+     const stores=Array.from(db.objectStoreNames);
+     if(!stores.length){db.close(); resolve(); return;}
+     let pending=stores.length;
+     stores.forEach(function(sn){
+      try{
+       const tx=db.transaction(sn,'readonly');
+       const st=tx.objectStore(sn);
+       const r=st.getAll(); const rk=st.getAllKeys();
+       r.onsuccess=function(){log(name+' / '+sn+' keys='+JSON.stringify(rk.result)+' values='+JSON.stringify(r.result)); if(--pending===0){db.close(); resolve();}};
+       r.onerror=function(){log(name+' / '+sn+' error '+r.error); if(--pending===0){db.close(); resolve();}};
+      }catch(e){log(name+' / '+sn+' exception '+e); if(--pending===0){db.close(); resolve();}}
+     });
+    };
+   });
+  }
+  log('DONE');
+ }catch(e){log('ERROR '+e);}
+})();
+</script>
+</body></html>
