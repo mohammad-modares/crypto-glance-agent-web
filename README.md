@@ -51,9 +51,13 @@ It uses **Firebase AI Logic hybrid inference** (`InferenceMode.PREFER_ON_DEVICE`
   Developer API (free tier).
 - **Proof, not a claim** — every brief shows a badge with the SDK's own
   `response.inferenceSource` value (`On-device · Gemini Nano` or
-  `Cloud · Gemini`) plus latency. The brief only ever uses the facts the
-  dashboard actually fetched; a failed source is reported as unavailable,
-  never guessed.
+  `Cloud · Gemini`) plus latency. The SDK reports the lowercase strings
+  `'on_device'` / `'in_cloud'` (not the enum keys); the app maps both
+  spellings, and if the SDK ever reports no source the badge falls back
+  to the route the code itself took (on-device model prepared or not) —
+  it never shows "Unknown source" for a brief that ran. The brief only
+  ever uses the facts the dashboard actually fetched; a failed source is
+  reported as unavailable, never guessed.
 - **Firebase App Check is enforced** (as the AI Logic setup requires). This
   demo build uses the App Check **debug provider** — debug tokens are
   accepted for hackathon submissions.

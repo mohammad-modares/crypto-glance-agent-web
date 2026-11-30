@@ -10,14 +10,44 @@
  * A failed source is listed as unavailable — numbers are never invented.
  */
 
-/** Labels for the SDK's `response.inferenceSource` values. */
+/**
+ * Labels for the SDK's `response.inferenceSource` values.
+ *
+ * CAUTION — the value the SDK actually returns is NOT the enum key you
+ * see in the docs. In @firebase/ai 3.1.0 (Firebase JS SDK v13.4.0) the
+ * InferenceSource enum is { ON_DEVICE: 'on_device', IN_CLOUD: 'in_cloud' }
+ * (see packages/ai/src/types/enums.ts), so `response.inferenceSource` is
+ * the lowercase snake_case string. Comparing against the uppercase keys
+ * ('ON_DEVICE' / 'IN_CLOUD') never matches and the badge used to render
+ * "Unknown source" for every real cloud brief. Both spellings are mapped
+ * here so the badge survives an SDK that changes the casing back.
+ */
 export const INFERENCE_SOURCE_LABELS = {
+  on_device: 'On-device · Gemini Nano',
+  in_cloud: 'Cloud · Gemini',
   ON_DEVICE: 'On-device · Gemini Nano',
   IN_CLOUD: 'Cloud · Gemini',
 };
 
-export function describeInferenceSource(source) {
-  return INFERENCE_SOURCE_LABELS[source] || 'Unknown source';
+/** Normalize any SDK spelling to 'on_device' | 'in_cloud', or null. */
+export function normalizeInferenceSource(source) {
+  if (source === 'on_device' || source === 'ON_DEVICE') return 'on_device';
+  if (source === 'in_cloud' || source === 'IN_CLOUD') return 'in_cloud';
+  return null;
+}
+
+/**
+ * Label where a brief ran. `fallback` is the route the code itself took
+ * (from js/hybrid-ai.js: 'on_device' when initializeDeviceModel()
+ * succeeded, 'in_cloud' when it was skipped) and is only used when the
+ * SDK reported no usable source — the badge never shows "Unknown source"
+ * for a brief that actually ran.
+ */
+export function describeInferenceSource(source, fallback) {
+  const normalized = normalizeInferenceSource(source) || normalizeInferenceSource(fallback);
+  if (normalized === 'on_device') return 'On-device · Gemini Nano';
+  if (normalized === 'in_cloud') return 'Cloud · Gemini';
+  return 'Unknown source';
 }
 
 /**

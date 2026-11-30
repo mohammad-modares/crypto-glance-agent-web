@@ -5,8 +5,10 @@
  * on Gemini Nano in Chrome when the on-device model is available, and
  * falls back to a cloud Gemini model (gemini-3.5-flash-lite) when it is
  * not. The SDK reports where each response actually ran
- * (`response.inferenceSource`: 'ON_DEVICE' | 'IN_CLOUD') and the UI shows
- * that value verbatim — the path is never guessed.
+ * (`response.inferenceSource`: 'on_device' | 'in_cloud' — lowercase
+ * snake_case strings; the enum keys are 'ON_DEVICE' / 'IN_CLOUD' but
+ * those are never the runtime values) and the UI shows that value
+ * mapped to a label — the path is never guessed.
  *
  * All AI inference in this app goes through Firebase AI Logic. The raw
  * Chrome Prompt API is never called for inference.
@@ -105,7 +107,11 @@ async function getHybridModel() {
  *
  * @param {object} facts — from buildBriefFacts(refreshAll()) in hybrid-router.js
  * @param {{ onDownloadProgress?: (fraction: number) => void }} [opts]
- * @returns {Promise<{ text: string, inferenceSource: string|null, latencyMs: number }>}
+ * @returns {Promise<{ text: string, inferenceSource: string|null, routeHint: string, latencyMs: number }>}
+ *   `routeHint` is the route this code itself took: 'on_device' when
+ *   initializeDeviceModel() succeeded, 'in_cloud' when it was skipped
+ *   (no Nano on this browser). It is only a fallback for the badge when
+ *   the SDK reports no usable `inferenceSource`.
  */
 export async function generateBrief(facts, opts = {}) {
   const started = performance.now();
@@ -113,10 +119,12 @@ export async function generateBrief(facts, opts = {}) {
   // Must run after a user gesture (the button click) and before generateContent.
   // If the device has no on-device model this step is skipped and the SDK
   // falls back to the cloud model instead of failing.
+  let deviceModelReady = false;
   try {
     await model.initializeDeviceModel((fraction) => {
       if (opts.onDownloadProgress && typeof fraction === 'number') opts.onDownloadProgress(fraction);
     });
+    deviceModelReady = true;
   } catch (err) {
     // On-device init is best-effort: no Nano on this browser, or the model
     // could not be prepared. generateContent() below still runs and the SDK
@@ -136,9 +144,14 @@ export async function generateBrief(facts, opts = {}) {
   }
   const text = result.response.text();
   if (!text) throw new HybridError('EMPTY_RESPONSE', 'The model returned an empty brief.');
+  const inferenceSource = result.response.inferenceSource || null;
+  // Log the raw SDK value for diagnosis: the SDK returns lowercase
+  // 'on_device' / 'in_cloud' (see js/hybrid-router.js), not the enum keys.
+  console.log('[hybrid-ai] inferenceSource (raw):', inferenceSource, '| routeHint:', deviceModelReady ? 'on_device' : 'in_cloud');
   return {
     text,
-    inferenceSource: result.response.inferenceSource || null,
+    inferenceSource,
+    routeHint: deviceModelReady ? 'on_device' : 'in_cloud',
     latencyMs: Math.round(performance.now() - started),
   };
 }

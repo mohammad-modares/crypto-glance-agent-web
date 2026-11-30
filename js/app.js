@@ -7,7 +7,7 @@
  * conformance checks, and the artifact viewer.
  */
 import { refreshAll, fmtPrice, fmtChange, fmtFlow, fmtTime } from './data.js';
-import { buildBriefFacts, describeInferenceSource } from './hybrid-router.js';
+import { buildBriefFacts, describeInferenceSource, normalizeInferenceSource } from './hybrid-router.js';
 import { generateBrief, getBriefSetupStatus, HybridError } from './hybrid-ai.js';
 import {
   loadManifest,
@@ -175,10 +175,11 @@ async function generateMarketBrief() {
     progress.hidden = true;
     output.hidden = false;
     output.textContent = result.text;
-    const label = describeInferenceSource(result.inferenceSource);
+    const label = describeInferenceSource(result.inferenceSource, result.routeHint);
     $('brief-source-pill').textContent = `Ran: ${label}`;
-    $('brief-source-pill').classList.toggle('badge-on-device', result.inferenceSource === 'ON_DEVICE');
-    $('brief-source-pill').classList.toggle('badge-cloud', result.inferenceSource === 'IN_CLOUD');
+    const source = normalizeInferenceSource(result.inferenceSource) || normalizeInferenceSource(result.routeHint);
+    $('brief-source-pill').classList.toggle('badge-on-device', source === 'on_device');
+    $('brief-source-pill').classList.toggle('badge-cloud', source === 'in_cloud');
     meta.hidden = false;
     meta.textContent = `Generated in ${(result.latencyMs / 1000).toFixed(1)}s · ${label} · Facts as of ${new Date(facts.asOf).toLocaleString('en-GB')} — only the sources the dashboard fetched.`;
     $('brief-status').textContent = 'Brief ready.';
