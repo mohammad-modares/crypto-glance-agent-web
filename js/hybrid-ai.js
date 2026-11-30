@@ -3,7 +3,7 @@
  *
  * One call, two engines: `InferenceMode.PREFER_ON_DEVICE` runs the brief
  * on Gemini Nano in Chrome when the on-device model is available, and
- * falls back to a cloud Gemini model (gemini-2.5-flash-lite) when it is
+ * falls back to a cloud Gemini model (gemini-3.5-flash-lite) when it is
  * not. The SDK reports where each response actually ran
  * (`response.inferenceSource`: 'ON_DEVICE' | 'IN_CLOUD') and the UI shows
  * that value verbatim — the path is never guessed.
@@ -80,7 +80,7 @@ async function getHybridModel() {
   const model = aiMod.getGenerativeModel(ai, {
     mode: aiMod.InferenceMode.PREFER_ON_DEVICE,
     inCloudParams: {
-      model: 'gemini-2.5-flash-lite',
+      model: 'gemini-3.5-flash-lite',
       generationConfig: { maxOutputTokens: 400 },
     },
     onDeviceParams: {
