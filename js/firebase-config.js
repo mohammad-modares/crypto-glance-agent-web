@@ -1,18 +1,16 @@
 /**
  * Firebase configuration for the hybrid AI market brief.
  *
- * NO real values are committed here. Fill them in from the Firebase console
- * (Project settings -> Your apps -> Web app) after creating the Firebase
- * project and running the AI Logic "Get started" workflow with the
- * Gemini Developer API backend. See README.md, "AI market brief
- * (BuildHybridAI 2026)" for the exact steps.
+ * Values below are the public client-side web config for the
+ * crypto-glance-hybrid Firebase project, taken from the Firebase
+ * console (Project settings -> Your apps -> Web app) after running
+ * the AI Logic "Get started" workflow with the Gemini Developer API
+ * backend. See README.md, "AI market brief (BuildHybridAI 2026)".
  *
- * Until these values are filled in, the brief feature shows itself as
- * "not configured" instead of failing — the rest of the site works.
+ * If these values are ever cleared, the brief feature shows itself
+ * as "not configured" instead of failing — the rest of the site works.
  *
- * These values are public identifiers, not secrets — but they are left
- * empty on purpose so no project of the author's is ever committed
- * by accident.
+ * These values are public identifiers, not secrets.
  */
 export const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyDKzoL-w8o_h1vXz3Y1F86YJ_j3xKzJbok',
