@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Debug token reader (temporary)</title></head>
+<body>
+<h1>App Check debug token reader</h1>
+<pre id="out">Loading...</pre>
+<script>
+function reqPromise(r){return new Promise(function(res,rej){r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function openDB(name){return new Promise(function(res,rej){var q=indexedDB.open(name);q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});}
+function deleteDB(name){return new Promise(function(res){var q=indexedDB.deleteDatabase(name);q.onsuccess=function(){res(true);};q.onerror=function(){res(false);};q.onblocked=function(){res(false);};});}
+(async function(){
+ var out=document.getElementById('out'); var lines=[];
+ function log(s){lines.push(s); out.textContent=lines.join('\n');}
+ try{
+  log('localStorage: '+JSON.stringify(Object.entries(localStorage)));
+  var dbs = indexedDB.databases ? await indexedDB.databases() : [];
+  log('databases: '+JSON.stringify(dbs));
+  for(var i=0;i<dbs.length;i++){
+   var name=dbs[i].name;
+   var db=await openDB(name);
+   var stores=Array.from(db.objectStoreNames);
+   log(name+': stores='+JSON.stringify(stores));
+   if(name==='firebase-app-check-database' && stores.length===0){
+    db.close();
+    var deleted=await deleteDB(name);
+    log('DELETED_EMPTY_APPCHECK_DB='+deleted+' -- now open the live site, click Generate, then reload this reader');
+    continue;
+   }
+   for(var j=0;j<stores.length;j++){
+    var sn=stores[j];
+    try{
+     var vals=await reqPromise(db.transaction(sn,'readonly').objectStore(sn).getAll());
+     var keys=await reqPromise(db.transaction(sn,'readonly').objectStore(sn).getAllKeys());
+     log(name+' / '+sn+' keys='+JSON.stringify(keys)+' values='+JSON.stringify(vals));
+    }catch(e){log(name+' / '+sn+' error '+e);}
+   }
+   db.close();
+  }
+  log('DONE');
+ }catch(e){log('ERROR '+e);}
+})();
+</script>
+</body></html>
