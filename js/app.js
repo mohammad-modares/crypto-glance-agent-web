@@ -7,6 +7,8 @@
  * conformance checks, and the artifact viewer.
  */
 import { refreshAll, fmtPrice, fmtChange, fmtFlow, fmtTime } from './data.js';
+import { buildBriefFacts, describeInferenceSource } from './hybrid-router.js';
+import { generateBrief, getBriefSetupStatus, HybridError } from './hybrid-ai.js';
 import {
   loadManifest,
   loadNetworkByName,
@@ -30,6 +32,8 @@ let network = null;
 let links = null;
 let settings = loadSettings();
 let running = false;
+let lastData = null;
+let briefRunning = false;
 
 // ---------------------------------------------------------------- helpers
 
@@ -72,6 +76,7 @@ function renderTraceFromLog() {
 async function refreshDashboard() {
   $('data-pill').textContent = 'Data: refreshing…';
   const data = await refreshAll();
+  lastData = data;
   const { prices, fearGreed, etfFlows, movers } = data;
 
   if (prices.ok && prices.bitcoin) {
@@ -130,6 +135,64 @@ async function refreshDashboard() {
   $('updated-at').textContent = `Updated ${fmtTime(data.updatedAt)}`;
   const failed = [prices, fearGreed, etfFlows, movers].filter((r) => !r.ok).length;
   $('data-pill').textContent = failed === 0 ? 'Data: all 4 sources live' : `Data: ${4 - failed}/4 sources live`;
+}
+
+// ---------------------------------------------------------------- AI market brief (hybrid inference)
+
+function setBriefStatus() {
+  const status = getBriefSetupStatus();
+  $('brief-status').textContent = status.text;
+  $('brief-source-pill').textContent = status.configured
+    ? 'Hybrid AI: ready'
+    : 'Hybrid AI: not configured';
+  $('brief-btn').disabled = !status.configured;
+}
+
+async function generateMarketBrief() {
+  if (briefRunning) return;
+  briefRunning = true;
+  const btn = $('brief-btn');
+  btn.disabled = true;
+  const progress = $('brief-progress');
+  const output = $('brief-output');
+  const meta = $('brief-meta');
+  const errorBox = $('brief-error');
+  output.hidden = true;
+  meta.hidden = true;
+  errorBox.hidden = true;
+  progress.hidden = false;
+  progress.textContent = 'Preparing the on-device model…';
+  $('brief-status').textContent = 'Generating the brief…';
+  try {
+    // Fresh data first, so the brief is built from the numbers on screen.
+    await refreshDashboard();
+    const facts = buildBriefFacts(lastData);
+    const result = await generateBrief(facts, {
+      onDownloadProgress: (fraction) => {
+        progress.textContent = `Downloading the on-device model: ${Math.round(fraction * 100)}%`;
+      },
+    });
+    progress.hidden = true;
+    output.hidden = false;
+    output.textContent = result.text;
+    const label = describeInferenceSource(result.inferenceSource);
+    $('brief-source-pill').textContent = `Ran: ${label}`;
+    $('brief-source-pill').classList.toggle('badge-on-device', result.inferenceSource === 'ON_DEVICE');
+    $('brief-source-pill').classList.toggle('badge-cloud', result.inferenceSource === 'IN_CLOUD');
+    meta.hidden = false;
+    meta.textContent = `Generated in ${(result.latencyMs / 1000).toFixed(1)}s · ${label} · Facts as of ${new Date(facts.asOf).toLocaleString('en-GB')} — only the sources the dashboard fetched.`;
+    $('brief-status').textContent = 'Brief ready.';
+  } catch (err) {
+    progress.hidden = true;
+    errorBox.hidden = false;
+    const code = err instanceof HybridError ? err.code : 'ERROR';
+    errorBox.textContent = `Could not generate the brief (${code}): ${err.message}`;
+    $('brief-status').textContent = 'Brief failed — see the message below.';
+    console.error('[crypto-glance-agent-web] brief failed:', err);
+  } finally {
+    briefRunning = false;
+    btn.disabled = !getBriefSetupStatus().configured;
+  }
 }
 
 // ---------------------------------------------------------------- consent dialog
@@ -302,8 +365,10 @@ async function boot() {
 
   await refreshDashboard();
   setInterval(() => { void refreshDashboard(); }, 120000);
+  setBriefStatus();
 
   $('refresh-btn').addEventListener('click', () => { void refreshDashboard(); });
+  $('brief-btn').addEventListener('click', () => { void generateMarketBrief(); });
   $('ask-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = $('ask-input').value.trim();

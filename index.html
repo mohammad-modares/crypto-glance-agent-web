@@ -8,6 +8,15 @@
 <link rel="agent-manifest" href="./agent-manifest.json">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js",
+    "firebase/app-check": "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js",
+    "firebase/ai": "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js"
+  }
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -74,6 +83,22 @@
       <ol id="movers-list"><li>Loading…</li></ol>
       <p class="muted small" id="sources-note">Sources: CoinGecko (prices, movers), alternative.me (Fear &amp; Greed), Farside Investors (ETF flows). If a source fails, its panel says so — numbers are never invented.</p>
     </div>
+  </section>
+
+  <section class="panel" id="brief-panel">
+    <div class="panel-head">
+      <h2>AI market brief — hybrid inference</h2>
+      <span class="pill" id="brief-source-pill">Hybrid AI: checking setup…</span>
+    </div>
+    <p class="muted small">One tap turns today's live dashboard into a short plain-English brief. It runs <strong>on your device with Gemini Nano</strong> when Chrome has the model, and falls back to <strong>Gemini in the cloud via Firebase AI Logic</strong> when it doesn't. The badge shows exactly where each brief ran — on the on-device path nothing is sent to the cloud. All inference goes through Firebase AI Logic; the brief only ever uses the facts the dashboard actually fetched.</p>
+    <div class="row">
+      <button id="brief-btn" type="button">Generate AI market brief</button>
+      <span class="muted small" id="brief-status">Checking setup…</span>
+    </div>
+    <div id="brief-progress" class="muted small" hidden></div>
+    <div id="brief-output" class="answer" hidden></div>
+    <p class="muted small" id="brief-meta" hidden></p>
+    <p class="muted small" id="brief-error" hidden></p>
   </section>
 
   <section class="panel" id="chat-panel">
@@ -176,7 +201,7 @@
 </main>
 
 <footer class="wrap">
-  <p>Crypto Glance Agent Web — an entry for the Cognizant Open Agentic Web Challenge. Built by Mohammad Modares (Budapest, Hungary) with plain HTML, CSS, and JavaScript. No server, no build step, no tracking.</p>
+  <p>Crypto Glance Agent Web — an entry for the Cognizant Open Agentic Web Challenge. Built by Mohammad Modares (Budapest, Hungary) with plain HTML, CSS, and JavaScript. No server, no build step, no tracking. New: an AI market brief powered by Firebase AI Logic hybrid inference (on-device Gemini Nano with a cloud Gemini fallback).</p>
   <p class="muted small">Market data: CoinGecko, alternative.me, Farside Investors — read-only public APIs. This is market information, not financial advice. Spec: Minimum Viable Specification for a Worldwide Agentic Web, MVP Profile 0.2 (6 Nov 2026), compatible with 0.3. License: MIT.</p>
 </footer>
 

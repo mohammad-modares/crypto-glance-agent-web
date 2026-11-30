@@ -38,6 +38,52 @@ and runs everything through a browser runtime with no server and no key.
   private-context filtering, invalid-network / denied-origin / over-budget
   fail-closed behavior.
 
+## AI market brief — hybrid inference (BuildHybridAI 2026)
+
+One tap turns the live dashboard into a short plain-English market brief.
+It uses **Firebase AI Logic hybrid inference** (`InferenceMode.PREFER_ON_DEVICE`):
+
+- **On-device first** — when the visitor's Chrome (desktop, v139+) has the
+  Gemini Nano model, the brief is generated on the device. Nothing is sent
+  to the cloud on this path, it works offline, and it costs nothing.
+- **Cloud fallback** — when no on-device model is available, the same call
+  falls back to `gemini-2.5-flash-lite` in the cloud through the Gemini
+  Developer API (free tier).
+- **Proof, not a claim** — every brief shows a badge with the SDK's own
+  `response.inferenceSource` value (`On-device · Gemini Nano` or
+  `Cloud · Gemini`) plus latency. The brief only ever uses the facts the
+  dashboard actually fetched; a failed source is reported as unavailable,
+  never guessed.
+- **Firebase App Check is enforced** (as the AI Logic setup requires). This
+  demo build uses the App Check **debug provider** — debug tokens are
+  accepted for hackathon submissions.
+
+Implementation: `js/hybrid-router.js` (pure prompt/routing helpers, unit
+tested in Node), `js/hybrid-ai.js` (lazy Firebase SDK loading, model
+creation, `initializeDeviceModel()` on the button click, `generateContent()`),
+`js/firebase-config.js` (project config — empty placeholders, see below).
+The Firebase JS SDK v13.4.0 is loaded from the Google CDN via an import map
+in `index.html`; the site still has no build step. All AI inference in this
+app goes through Firebase AI Logic — the raw Chrome Prompt API is never
+called for inference.
+
+### Connecting a Firebase project (required for the brief)
+
+1. In the [Firebase console](https://console.firebase.google.com), create a
+   project (no Google Analytics needed), then go to **AI Services → AI
+   Logic → Get started** and choose the **Gemini Developer API** backend.
+2. Register a **Web app** in Project settings and copy its config into
+   `js/firebase-config.js` (the six fields; no secrets are involved).
+3. The AI Logic setup enforces App Check. For this demo build the debug
+   provider is used: open the site, open the browser console, copy the
+   `AppCheck debug token` it prints, and register it in the console under
+   **Security → App Check → Apps → Manage debug tokens**.
+4. Deploy (GitHub Pages) and generate a brief once to confirm the badge
+   shows the path that ran.
+
+Until step 2 is done, the brief panel shows "not configured" and its button
+stays disabled — the rest of the site works normally.
+
 ## Spec conformance
 
 Built against the **Minimum Viable Specification for a Worldwide Agentic Web,
@@ -116,6 +162,11 @@ are all new work from the Cognizant submission period (Nov 2026 – Jan 2027).
   optional external peer — if it changes or goes down, the runtime fails
   closed with a clear error.
 - **No server, no background tasks.** Execution is tab-scoped, per the spec.
+- **AI brief needs a Firebase project.** Until the config in
+  `js/firebase-config.js` is filled in, the brief panel is disabled (see
+  "AI market brief" above). On-device inference needs Chrome desktop v139+
+  with the Gemini Nano model; the cloud fallback needs the App Check debug
+  token registered in the Firebase console.
 
 ## License
 

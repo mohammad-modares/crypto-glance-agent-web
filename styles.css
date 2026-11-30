@@ -191,6 +191,12 @@ details summary { cursor: pointer; color: var(--muted); font-size: 14px; margin-
   margin: 0;
 }
 
+#brief-error { color: var(--red); }
+#brief-progress { margin-top: 10px; }
+#brief-output { white-space: pre-wrap; }
+.badge-on-device { border-color: var(--green) !important; color: var(--green) !important; }
+.badge-cloud { border-color: var(--blue) !important; color: var(--blue) !important; }
+
 footer { padding: 8px 16px 32px; color: var(--muted); }
 footer p { margin: 6px 0; }
 
