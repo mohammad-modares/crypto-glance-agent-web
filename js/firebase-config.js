@@ -15,12 +15,12 @@
  * by accident.
  */
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyDKzoL-w8o_h1vXz3Y1F86YJ_j3xKzJbok',
+  authDomain: 'crypto-glance-hybrid.firebaseapp.com',
+  projectId: 'crypto-glance-hybrid',
+  storageBucket: 'crypto-glance-hybrid.firebasestorage.app',
+  messagingSenderId: '780732548550',
+  appId: '1:780732548550:web:690178274e0feb4409dec7',
 };
 
 /**
@@ -31,7 +31,6 @@ export const FIREBASE_CONFIG = {
  * tokens). Debug tokens are accepted for hackathon submissions.
  */
 export const APP_CHECK_DEBUG = true;
-
 export function isFirebaseConfigured() {
   return Boolean(
     FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId,
