@@ -1,0 +1,122 @@
+# Crypto Glance Agent Web
+
+An **open agentic website** for live crypto markets — an entry for the
+[Cognizant Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com)
+(Devpost, submission deadline **11 January 2027, 08:00 PT / 19:30 Tehran**).
+
+**Live site:** https://mohammad-modares.github.io/crypto-glance-agent-web/
+
+Ask in plain language — "What are Bitcoin ETF flows today?" — and an agent
+network running entirely in your browser breaks the question into steps,
+fetches live data from public sources, and answers with numbers and sources.
+Any conforming agent can discover and use the same network: the site
+publishes a manifest, a resolved network definition, and a peer-link map,
+and runs everything through a browser runtime with no server and no key.
+
+## What it does
+
+- **Live dashboard** — BTC/ETH prices + 24h change, Fear & Greed index,
+  US spot BTC/ETH ETF net flows, top movers (24h). Auto-refreshes every
+  2 minutes. If a source fails, its panel says so — numbers are never invented.
+- **Ask the agent network** — the `glance_coordinator` front agent plans the
+  question and delegates to four specialists (`price_agent`, `etf_agent`,
+  `sentiment_agent`, `movers_agent`), each calling a grounded, read-only
+  site action. Every step is shown in the agent-activity trace.
+- **Peer networks** — load another agentic website's network by URL (or the
+  built-in `crypto_glance_peer` explainer, or the independent VeriMesh trust
+  auditor) and run it locally in your browser, only after you approve a
+  consent card naming the origin and purpose. Your LLM key is never sent to
+  a peer origin, and no private-context fields are forwarded.
+- **Pluggable inference** — works fully with **no key**: a deterministic,
+  schema-validated local planner runs the network in the browser. Optionally
+  plug in any OpenAI-compatible router key (BYOK, e.g. Mozilla Otari) in the
+  LLM settings panel for free-form LLM planning. The key lives only in this
+  origin's `localStorage` and is attached only to requests to your router.
+- **Conformance checks** — the MVP interoperability checks (§6 of the spec)
+  run live in the browser: manifest/network validation, live-data run,
+  grounded site action, peer load by exact name, key isolation,
+  private-context filtering, invalid-network / denied-origin / over-budget
+  fail-closed behavior.
+
+## Spec conformance
+
+Built against the **Minimum Viable Specification for a Worldwide Agentic Web,
+MVP Profile 0.2 (6 November 2026)** — the version published at the start of
+the Devpost Submission Period — and compatible with MVP Profile 0.3
+(18 November 2026). The public artifacts use the same field names in both.
+
+| Artifact | Location | Contents |
+| --- | --- | --- |
+| Agent manifest | `agent-manifest.json` | networks (`name`, `front_man`, `hocon`), `llm_router`, `allowed_peers`, `peer_policy`, linking, actions |
+| Network definition | `crypto-glance.network.json` | resolved Neuro SAN model: `metadata` + `tools[]` (`name`, `function` + JSON Schema, `instructions`, `tools[]`) |
+| Peer network | `crypto-glance-peer.network.json` | `glance_explainer` — explains the market in plain language |
+| Peer-link map | `links.json` | symbolic peer names → concrete peer-network URLs |
+| Discovery metadata | `.well-known/nsdeploy.json` | `nsdeploy-link/v1` exports |
+| Browser runtime | `js/runtime.js` | validation, planning, dispatch, consent, limits, peer loading, BYOK LLM client |
+| Data layer | `js/data.js` | CoinGecko, alternative.me, Farside Investors (read-only, no keys) |
+| Interface | `index.html` + `js/app.js` | dashboard, chat, trace, peers, LLM settings, conformance, artifact viewer |
+
+The runtime is an **original implementation** written for this project
+(plain JavaScript, zero dependencies, no build step). It loads the published
+JSON artifacts; it does not copy or execute any other project's runtime.
+
+## Run it locally
+
+```sh
+# any static server works; the site is pure HTML/CSS/JS
+python3 -m http.server 8000
+# open http://127.0.0.1:8000
+```
+
+Or open `index.html` directly — but `fetch()` of the JSON artifacts needs
+HTTP, so use a local server.
+
+## Try it
+
+- "What is the price of Bitcoin and Ethereum right now?"
+- "What are Bitcoin ETF flows today?"
+- "What is the Fear and Greed index?"
+- "Who are the top movers in the last 24 hours?"
+- "Give me the full crypto market overview."
+- "Explain what today's market means in plain language." (delegates to the
+  explainer peer after your consent)
+
+## Data sources (read-only, no keys)
+
+| Data | Source |
+| --- | --- |
+| BTC/ETH prices, top movers | CoinGecko public API |
+| Fear & Greed | alternative.me public API |
+| US spot BTC/ETH ETF flows | Farside Investors (farside.co.uk) |
+
+Farside publishes an HTML table and does not send CORS headers, so a
+browser fetch may be refused depending on the visitor's browser — in that
+case the ETF panel and the agent say flows are unavailable, with the reason,
+and keep answering from the sources that work. This is deliberate
+fail-closed behavior, not a bug.
+
+## Project history
+
+Crypto Glance started as a glanceable crypto digest for Even Realities G2
+glasses (Heads Up hackathon, DoraHacks, Nov 2026 —
+[github.com/mohammad-modares/crypto-glance](https://github.com/mohammad-modares/crypto-glance)).
+This project is a **new agentic website** built on its live-data layer: the
+manifest, network definitions, browser runtime, peer loading, and interface
+are all new work from the Cognizant submission period (Nov 2026 – Jan 2027).
+
+## Known limits (honest)
+
+- **Deterministic planner by default.** Without a BYOK key the coordinator
+  plans by intent matching, not by LLM reasoning. The network definitions
+  still declare instructions and schemas per the spec, and the runtime uses
+  a real OpenAI-compatible LLM with tool calls whenever a key is configured.
+- **ETF flows depend on Farside in the browser.** See "Data sources" above.
+- **Peer interop demo.** The built-in explainer peer runs on this site; the
+  VeriMesh auditor is an independent third-party agentic site used as an
+  optional external peer — if it changes or goes down, the runtime fails
+  closed with a clear error.
+- **No server, no background tasks.** Execution is tab-scoped, per the spec.
+
+## License
+
+MIT — see `LICENSE`. Built by Mohammad Modares (Budapest, Hungary).

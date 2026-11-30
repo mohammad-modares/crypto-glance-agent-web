@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Glance Agent Web — an open agentic website</title>
+<meta name="description" content="An open agentic website for live crypto markets: BTC/ETH prices, US spot ETF flows, Fear & Greed, top movers. Any agent or user can ask in plain language. Built per the Minimum Viable Specification for a Worldwide Agentic Web (MVP Profile 0.2).">
+<link rel="agent-manifest" href="./agent-manifest.json">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand">
+      <span class="brand-mark">◉</span>
+      <div>
+        <h1>Crypto Glance <span class="agent-web">Agent Web</span></h1>
+        <p class="tagline">An open agentic website for live crypto markets — ask any agent, or ask here.</p>
+      </div>
+    </div>
+    <nav class="header-links">
+      <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+      <a href="./crypto-glance.network.json" target="_blank" rel="noopener">network .json</a>
+      <a href="./links.json" target="_blank" rel="noopener">links.json</a>
+      <a href="https://github.com/mohammad-modares/crypto-glance-agent-web" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="status-bar" id="status-bar">
+    <span class="pill" id="mode-pill">Mode: local planner (no key needed)</span>
+    <span class="pill" id="spec-pill">Spec: worldwide-agentic-web-mvp/0.2</span>
+    <span class="pill" id="data-pill">Data: loading…</span>
+  </section>
+
+  <section class="panel" id="dashboard">
+    <div class="panel-head">
+      <h2>Live market dashboard</h2>
+      <div>
+        <span class="muted" id="updated-at">Updated —</span>
+        <button id="refresh-btn" type="button">Refresh</button>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="card" id="card-btc">
+        <h3>Bitcoin</h3>
+        <p class="big" id="btc-price">--</p>
+        <p class="sub" id="btc-change">--</p>
+        <p class="src">CoinGecko</p>
+      </article>
+      <article class="card" id="card-eth">
+        <h3>Ethereum</h3>
+        <p class="big" id="eth-price">--</p>
+        <p class="sub" id="eth-change">--</p>
+        <p class="src">CoinGecko</p>
+      </article>
+      <article class="card" id="card-fng">
+        <h3>Fear &amp; Greed</h3>
+        <p class="big" id="fng-value">--</p>
+        <p class="sub" id="fng-label">--</p>
+        <p class="src">alternative.me</p>
+      </article>
+      <article class="card" id="card-etf">
+        <h3>US spot ETF net flow</h3>
+        <p class="big" id="etf-flow">--</p>
+        <p class="sub" id="etf-date">--</p>
+        <p class="src">Farside Investors</p>
+      </article>
+    </div>
+    <div class="movers">
+      <h3>Top movers — 24h</h3>
+      <ol id="movers-list"><li>Loading…</li></ol>
+      <p class="muted small" id="sources-note">Sources: CoinGecko (prices, movers), alternative.me (Fear &amp; Greed), Farside Investors (ETF flows). If a source fails, its panel says so — numbers are never invented.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="chat-panel">
+    <div class="panel-head">
+      <h2>Ask the agent network</h2>
+      <span class="muted small">The coordinator breaks your question into steps and specialist agents fetch live data.</span>
+    </div>
+    <div class="chips" id="example-chips">
+      <button type="button" data-q="What is the price of Bitcoin and Ethereum right now?">BTC &amp; ETH prices</button>
+      <button type="button" data-q="What are Bitcoin ETF flows today?">ETF flows today</button>
+      <button type="button" data-q="What is the Fear and Greed index?">Fear &amp; Greed</button>
+      <button type="button" data-q="Who are the top movers in the last 24 hours?">Top movers</button>
+      <button type="button" data-q="Give me the full crypto market overview.">Full overview</button>
+      <button type="button" data-q="Explain what today's market means in plain language.">Explain it plainly</button>
+    </div>
+    <form id="ask-form">
+      <input id="ask-input" type="text" placeholder="Ask about the crypto market in plain language…" autocomplete="off" required>
+      <button type="submit" id="ask-btn">Ask</button>
+    </form>
+    <div id="answer" class="answer" hidden></div>
+    <div id="answer-sources" class="muted small" hidden></div>
+    <details id="trace-details" open>
+      <summary>Agent activity — what the network did, step by step</summary>
+      <ol id="trace-list" class="trace"></ol>
+    </details>
+  </section>
+
+  <section class="panel" id="peers-panel">
+    <div class="panel-head">
+      <h2>Peer networks</h2>
+      <span class="muted small">Load another agentic website's network and run it here, in your browser — after you approve.</span>
+    </div>
+    <div class="peer-row">
+      <input id="peer-url" type="text" placeholder="Peer network URL, e.g. https://mohammad-modares.github.io/crypto-glance-agent-web/crypto_glance_peer">
+      <button id="peer-load-btn" type="button">Load peer</button>
+    </div>
+    <div class="peer-buttons">
+      <button type="button" id="peer-explainer-btn">Load the built-in explainer peer (this site)</button>
+      <button type="button" id="peer-verimesh-btn">Load the VeriMesh trust auditor (independent site)</button>
+    </div>
+    <p class="muted small">Peer networks run locally in this browser with this site's runtime and your router. Your API key is never sent to a peer origin, and no private context is forwarded. Consent is remembered for this session only.</p>
+    <div id="peer-result" class="answer" hidden></div>
+  </section>
+
+  <section class="panel" id="settings-panel">
+    <div class="panel-head">
+      <h2>LLM settings — optional</h2>
+      <span class="muted small">The site works fully without a key (deterministic local planner). Add a key for free-form LLM planning.</span>
+    </div>
+    <form id="settings-form">
+      <label class="field">
+        <span>Inference mode</span>
+        <select id="mode-select">
+          <option value="local">Local planner — deterministic, no key, no cost</option>
+          <option value="llm">LLM — OpenAI-compatible router with your key (BYOK)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Router base URL (OpenAI-compatible)</span>
+        <input id="router-url" type="url" value="https://api.otari.ai/api/v1">
+      </label>
+      <label class="field">
+        <span>Model</span>
+        <input id="model-input" type="text" value="gpt-4o-mini">
+      </label>
+      <label class="field">
+        <span>API key (stored only in this browser, this origin)</span>
+        <input id="api-key" type="password" placeholder="Paste your key — it never leaves this browser except to your router" autocomplete="off">
+      </label>
+      <div class="row">
+        <button type="submit">Save settings</button>
+        <button type="button" id="delete-settings-btn">Delete saved key &amp; settings</button>
+      </div>
+    </form>
+    <p class="muted small" id="settings-status">No key saved. The local planner is active.</p>
+  </section>
+
+  <section class="panel" id="conformance-panel">
+    <div class="panel-head">
+      <h2>Conformance checks</h2>
+      <span class="muted small">The MVP interoperability checks (§6 of the spec), run live in your browser.</span>
+    </div>
+    <button id="checks-btn" type="button">Run conformance checks</button>
+    <ol id="checks-list" class="checks"></ol>
+  </section>
+
+  <section class="panel" id="artifacts-panel">
+    <div class="panel-head">
+      <h2>Published artifacts</h2>
+      <span class="muted small">Everything an agent needs to discover and run this network.</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-artifact="agent-manifest.json">agent-manifest.json</button>
+      <button type="button" class="tab" data-artifact="crypto-glance.network.json">crypto-glance.network.json</button>
+      <button type="button" class="tab" data-artifact="crypto-glance-peer.network.json">crypto-glance-peer.network.json</button>
+      <button type="button" class="tab" data-artifact="links.json">links.json</button>
+    </div>
+    <pre id="artifact-view">Loading…</pre>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Crypto Glance Agent Web — an entry for the Cognizant Open Agentic Web Challenge. Built by Mohammad Modares (Budapest, Hungary) with plain HTML, CSS, and JavaScript. No server, no build step, no tracking.</p>
+  <p class="muted small">Market data: CoinGecko, alternative.me, Farside Investors — read-only public APIs. This is market information, not financial advice. Spec: Minimum Viable Specification for a Worldwide Agentic Web, MVP Profile 0.2 (6 Nov 2026), compatible with 0.3. License: MIT.</p>
+</footer>
+
+<dialog id="consent-dialog">
+  <form method="dialog">
+    <h3>Allow this agent site to load a peer network?</h3>
+    <p><strong>Origin:</strong> <code id="consent-origin"></code></p>
+    <p><strong>Purpose:</strong> <span id="consent-purpose"></span></p>
+    <p class="muted small">The peer network runs in <em>this</em> browser with this site's runtime. Your API key is never sent to the peer origin, and no private context is forwarded. You can decline — the rest of the site keeps working.</p>
+    <div class="row">
+      <button type="submit" value="approve" id="consent-approve">Allow</button>
+      <button type="submit" value="deny" id="consent-deny">Deny</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
