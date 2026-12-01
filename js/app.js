@@ -283,7 +283,10 @@ async function loadPeerByUrl(url) {
     const networkName = parts[parts.length - 1];
     const siteBase = `${parsed.origin}/${parts.slice(0, -1).join('/')}${parts.length > 1 ? '/' : ''}`;
     const loaded = await loadNetworkByName(siteBase, networkName);
-    const v = validateNetwork(loaded.network);
+    // Re-validate with the same peer context the loader used: a peer
+    // network may itself reference symbolic peers bound in its own
+    // links.json, and validating without them would wrongly reject it.
+    const v = validateNetwork(loaded.network, undefined, loaded.peerNames);
     if (!v.ok) throw new Error(`peer network failed validation: ${v.errors.join('; ')}`);
     box.textContent = `Peer network "${networkName}" loaded from ${parsed.origin}. Ask it a question via the chat (e.g. "Explain what today's market means") or use the named peer buttons.`;
   } catch (err) {

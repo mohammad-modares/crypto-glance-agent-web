@@ -316,7 +316,7 @@ export async function loadNetworkByName(siteBase, networkName) {
   }
   const v = validateNetwork(def, new Set(siteActions.keys()), peerNames);
   if (!v.ok) throw new Error(`invalid network definition for ${networkName}: ${v.errors.join('; ')}`);
-  return { manifest, network: def, entry, base, hoconUrl };
+  return { manifest, network: def, entry, base, hoconUrl, peerNames };
 }
 
 // ---------------------------------------------------------------- peer resolution
@@ -841,8 +841,12 @@ export async function runConformanceChecks({ manifest, links, siteBase }) {
 
   // 2. Load and run the network in the browser (deterministic mode).
   try {
-    const { network } = await loadNetworkByName(siteBase, 'crypto_glance');
-    const v = validateNetwork(network);
+    const { network, peerNames } = await loadNetworkByName(siteBase, 'crypto_glance');
+    // Re-validate with the same peer context the loader used: the
+    // coordinator references symbolic peer names (glance_explainer,
+    // verimesh_trust_auditor) that links.json binds. Validating without
+    // them wrongly rejects a network the loader itself accepted.
+    const v = validateNetwork(network, new Set(siteActions.keys()), peerNames);
     push('Network definition loads and validates', v.ok, v.ok ? `${network.tools.length} agent(s), front agent present` : v.errors.join('; '));
     const result = await runQuestion({
       question: 'Give me the full crypto market overview.',
